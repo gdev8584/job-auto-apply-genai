@@ -68,42 +68,66 @@ Point your GoDaddy domain or subdomain to your Oracle VM's Public IP.
 
 ---
 
-## Part 3: Deploy Project on Your Oracle Server
+## Part 3: Upload & Deploy Project to Your Oracle Server
 
-SSH into your Oracle VM:
+You can upload your files **directly from your Mac/PC to Oracle Cloud** without needing GitHub:
+
+### Method 1: Using the Direct Upload Script (Easiest)
+From your local project folder in terminal, run:
 ```bash
-ssh -i /path/to/your-private-key ubuntu@<YOUR_ORACLE_PUBLIC_IP>
-# (If using Oracle Linux, use: opc@<YOUR_ORACLE_PUBLIC_IP>)
+./scripts/upload-to-oracle.sh /path/to/private-key <YOUR_ORACLE_PUBLIC_IP>
+```
+*(Example: `./scripts/upload-to-oracle.sh ~/.ssh/id_rsa 129.154.42.100`)*
+
+---
+
+### Method 2: Direct 1-Line `rsync` Command
+If you prefer running standard `rsync` directly:
+```bash
+rsync -avz --progress \
+  --exclude='node_modules' \
+  --exclude='.git' \
+  --exclude='browser-profile' \
+  -e "ssh -i /path/to/private-key" \
+  ./ ubuntu@<YOUR_ORACLE_PUBLIC_IP>:~/job-copilot/
 ```
 
-### 1. Clone the Codebase
+---
+
+### Method 3: Direct 1-Line `tar` over `ssh` (Works Everywhere)
 ```bash
-git clone <your-git-repo-url> job-copilot
-cd job-copilot
+tar --exclude='node_modules' --exclude='.git' --exclude='browser-profile' -czf - . | \
+  ssh -i /path/to/private-key ubuntu@<YOUR_ORACLE_PUBLIC_IP> "mkdir -p ~/job-copilot && tar -xzf - -C ~/job-copilot"
 ```
 
-### 2. Configure Environment Variables
-Create your `.env` file:
-```bash
-cp .env.example .env
-nano .env
-```
-Ensure your configuration has:
-```env
-PORT=3000
-NODE_ENV=production
-GEMINI_API_KEY=AIzaSy...your_real_gemini_api_key_here
-HEADLESS=true
-MAX_DAILY_APPLICATIONS=30
-```
-Save and exit (`Ctrl+O`, `Enter`, `Ctrl+X`).
+---
 
-### 3. Run Automated Deployment Script
-We created a 1-click deployment script:
-```bash
-chmod +x scripts/deploy-oracle.sh
-./scripts/deploy-oracle.sh
-```
+### After Upload: Connect & Run 1-Click Deployment
+Once files are uploaded:
+
+1. **SSH into your Oracle VM**:
+   ```bash
+   ssh -i /path/to/private-key ubuntu@<YOUR_ORACLE_PUBLIC_IP>
+   # (If using Oracle Linux, replace 'ubuntu' with 'opc')
+   ```
+
+2. **Navigate to project directory**:
+   ```bash
+   cd ~/job-copilot
+   ```
+
+3. **Verify `.env` has your Gemini API Key**:
+   ```bash
+   cat .env
+   # If not present:
+   # cp .env.example .env && nano .env
+   ```
+
+4. **Run the 1-Click Production Setup**:
+   ```bash
+   chmod +x scripts/deploy-oracle.sh
+   ./scripts/deploy-oracle.sh
+   ```
 This script automatically:
 - Installs Node.js v22 LTS & NPM
 - Installs Nginx, Git, Certbot, and PM2
