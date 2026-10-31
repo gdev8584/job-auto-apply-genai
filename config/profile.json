@@ -1,0 +1,84 @@
+{
+  "personal": {
+    "fullName": "Devanand Giri",
+    "email": "devanand.giri@example.com",
+    "phone": "+91 9876543210",
+    "city": "Bengaluru",
+    "country": "India",
+    "linkedinUrl": "https://www.linkedin.com/in/devanand-giri-90110b56/",
+    "githubUrl": "https://github.com/gdev8584",
+    "portfolioUrl": "https://resume.thecoderdev.online/",
+    "resumePath": "./resume.pdf"
+  },
+  "professional": {
+    "currentJobTitle": "Senior Full Stack / Backend Engineer",
+    "totalYearsExperience": 4,
+    "currentCompany": "ZYPE",
+    "currentCTC": "16 LPA",
+    "expectedCTC": "20 LPA",
+    "noticePeriodDays": 45,
+    "summary": "Experienced Backend Engineer with 4+ years building scalable distributed microservices, REST & GraphQL APIs, Generative AI integrations, and high-performance Node.js/Python architectures.",
+    "primarySkills": [
+      "Node.js",
+      "TypeScript",
+      "JavaScript",
+      "React",
+      "Next.js",
+      "Express",
+      "PostgreSQL",
+      "MongoDB",
+      "Generative AI",
+      "REST APIs"
+    ],
+    "secondarySkills": [
+      "Python",
+      "Docker",
+      "AWS",
+      "Redis",
+      "GraphQL",
+      "Git",
+      "CI/CD"
+    ],
+    "toolsAndFrameworks": [
+      "Playwright",
+      "Jest",
+      "TailwindCSS",
+      "Linux",
+      "Git"
+    ]
+  },
+  "targetPreferences": {
+    "jobTitles": [
+      "Backend Developer",
+      "Node.js Developer",
+      "Software Engineer",
+      "Software Developer",
+      "Full Stack Engineer"
+    ],
+    "locations": [
+      "Bengaluru",
+      "Bangalore",
+      "Remote",
+      "Hyderabad",
+      "Pune"
+    ],
+    "workModes": [
+      "remote",
+      "hybrid",
+      "work from office"
+    ],
+    "minAcceptableScore": 70,
+    "blacklistCompanies": [
+      "Revature",
+      "TCS"
+    ]
+  },
+  "screeningAnswers": {
+    "authorizedToWork": true,
+    "requiresSponsorship": false,
+    "willingToRelocate": false,
+    "customQA": {
+      "What is your current notice period?": "45 days (negotiable based on joining requirements)."
+    }
+  }
+}

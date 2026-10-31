@@ -1,0 +1,49 @@
+{
+  "name": "job-auto-apply-genai",
+  "version": "1.0.0",
+  "description": "GenAI-powered automated job application system for LinkedIn, Instahyre, and Naukri",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "start": "tsx src/server.ts",
+    "start:prod": "node dist/server.js",
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "test:setup": "tsx src/test-setup.ts",
+    "test:ai": "tsx src/test-ai.ts",
+    "test:db": "tsx src/test-db.ts",
+    "apply:instahyre": "tsx src/test-instahyre.ts",
+    "apply:naukri": "tsx src/test-naukri.ts",
+    "apply:linkedin": "tsx src/test-linkedin.ts",
+    "scan": "tsx src/scraper/job.collector.ts",
+    "seed": "tsx src/seed-jobs.ts",
+    "apply": "tsx src/index.ts"
+  },
+  "keywords": [
+    "job-automation",
+    "genai",
+    "playwright",
+    "gemini",
+    "linkedin",
+    "naukri",
+    "instahyre"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@google/genai": "^2.32.0",
+    "better-sqlite3": "^11.8.1",
+    "chalk": "^5.4.1",
+    "dotenv": "^16.4.7",
+    "express": "^5.3.0",
+    "playwright": "^1.50.1",
+    "tsx": "^4.19.3",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.12",
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.13.5",
+    "typescript": "^5.7.3"
+  }
+}
