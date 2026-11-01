@@ -48,10 +48,25 @@
           <p class="text-xs text-slate-400 truncate max-w-[170px] sm:max-w-xs" id="headerCandidateName">Loading candidate...</p>
         </div>
       </div>
-      <div class="flex items-center space-x-2 flex-shrink-0">
-        <button onclick="triggerScan()" id="btnScan" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white flex items-center gap-1.5 shadow-md shadow-indigo-600/20 active:scale-95 transition">
+      <div class="flex items-center space-x-1.5 sm:space-x-2 flex-shrink-0">
+        <!-- Quick Mode Toggle (Dry Run vs Live) -->
+        <button onclick="toggleModeQuick()" id="btnModeBadge" class="text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/30 hover:bg-amber-500/25 flex items-center gap-1 active:scale-95 transition cursor-pointer" title="Click to toggle Dry Run / Live Auto-Apply">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          <span id="modeBadgeText">Dry Run</span>
+        </button>
+
+        <!-- Scan Platforms Button -->
+        <button onclick="triggerScan()" id="btnScan" class="text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white flex items-center gap-1.5 shadow-md shadow-indigo-600/20 active:scale-95 transition">
           <i data-lucide="scan" class="w-3.5 h-3.5"></i>
-          <span id="scanBtnText">Scan Platforms</span>
+          <span id="scanBtnText" class="hidden sm:inline">Scan Platforms</span>
+          <span class="sm:hidden">Scan</span>
+        </button>
+
+        <!-- AI Auto-Apply Bot Button -->
+        <button onclick="openAutoApplyModal()" id="btnAutoApply" class="text-xs font-bold px-2.5 sm:px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white flex items-center gap-1.5 shadow-md shadow-emerald-600/25 active:scale-95 transition" title="Run AI Auto-Apply Bot">
+          <i data-lucide="zap" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+          <span class="hidden sm:inline">Auto-Apply</span>
+          <span class="sm:hidden">Apply</span>
         </button>
       </div>
     </div>
@@ -359,6 +374,91 @@
 
   </main>
 
+  <!-- MODAL: AI AUTO-APPLY BOT -->
+  <div id="modalAutoApply" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      
+      <!-- Modal Header -->
+      <div class="flex items-start justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-600/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <i data-lucide="zap" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">AI Auto-Apply Bot</h3>
+            <p class="text-xs text-slate-400">Headless Playwright + Gemini AI form filler.</p>
+          </div>
+        </div>
+        <button onclick="closeAutoApplyModal()" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Settings / Options Form -->
+      <form id="formAutoApply" onsubmit="submitAutoApply(event)" class="space-y-4">
+        
+        <!-- Platform Selection -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Target Platform</label>
+          <select id="autoApplyPlatform" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+            <option value="all">⚡ All Platforms (LinkedIn, Instahyre, Naukri)</option>
+            <option value="linkedin">LinkedIn (Easy Apply)</option>
+            <option value="instahyre">Instahyre (1-Click Opportunities)</option>
+            <option value="naukri">Naukri.com (Direct Apply)</option>
+          </select>
+        </div>
+
+        <!-- Limit per platform -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-semibold text-slate-300">Max Applications</label>
+            <span class="text-[11px] text-slate-400">Quota: <strong id="modalQuotaText" class="text-emerald-400">25 daily</strong></span>
+          </div>
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" onclick="selectApplyLimit(1)" id="btnLimit-1" class="limit-btn py-2 rounded-xl text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-300 hover:border-emerald-500 transition">1 Job</button>
+            <button type="button" onclick="selectApplyLimit(3)" id="btnLimit-3" class="limit-btn py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white border border-emerald-500 shadow-sm transition">3 Jobs</button>
+            <button type="button" onclick="selectApplyLimit(5)" id="btnLimit-5" class="limit-btn py-2 rounded-xl text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-300 hover:border-emerald-500 transition">5 Jobs</button>
+            <button type="button" onclick="selectApplyLimit(10)" id="btnLimit-10" class="limit-btn py-2 rounded-xl text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-300 hover:border-emerald-500 transition">10 Jobs</button>
+          </div>
+          <input type="hidden" id="autoApplyLimit" value="3">
+        </div>
+
+        <!-- Application Mode: Dry Run vs Live Submit -->
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 space-y-2">
+          <label class="block text-xs font-semibold text-slate-300">Execution Mode</label>
+          
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-700 cursor-pointer hover:border-slate-600 transition">
+              <input type="radio" name="modalApplyMode" value="dryRun" id="modeRadioDryRun" checked class="text-emerald-500 focus:ring-0">
+              <div>
+                <span class="block text-xs font-bold text-amber-400">🛡️ Dry Run</span>
+                <span class="block text-[10px] text-slate-400">Verify form & save proof</span>
+              </div>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-700 cursor-pointer hover:border-slate-600 transition">
+              <input type="radio" name="modalApplyMode" value="live" id="modeRadioLive" class="text-emerald-500 focus:ring-0">
+              <div>
+                <span class="block text-xs font-bold text-emerald-400">🚀 Live Submit</span>
+                <span class="block text-[10px] text-slate-400">Auto-submit applications</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+          <button type="button" onclick="closeAutoApplyModal()" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800 transition">
+            Cancel
+          </button>
+          <button type="submit" id="btnSubmitAutoApply" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-md shadow-emerald-600/30 active:scale-95 transition flex items-center gap-1.5">
+            <i data-lucide="zap" class="w-4 h-4"></i>
+            <span id="btnSubmitAutoApplyText">Launch Auto-Apply</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL: ADD CUSTOM JOB PLATFORM -->
   <div id="modalAddPlatform" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
@@ -503,14 +603,171 @@
     let loadedCandidateProfile = null;
     let allPlatforms = [];
     let platformCounts = {};
+    let currentSettings = { dryRun: true };
 
     document.addEventListener('DOMContentLoaded', async () => {
       lucide.createIcons();
+      await loadSettings();
       await loadProfile();
       await loadPlatformsAndPills();
       await loadCuratedFeed();
       await loadTracker();
     });
+
+    async function loadSettings() {
+      try {
+        const res = await fetch('/api/settings');
+        const data = await res.json();
+        if (data.success && data.settings) {
+          currentSettings = data.settings;
+          updateModeBadgeUI();
+          const quotaEl = document.getElementById('modalQuotaText');
+          if (quotaEl) quotaEl.innerText = `${currentSettings.remainingQuota || 25} remaining today`;
+        }
+      } catch (e) {
+        console.error('Failed to load settings', e);
+      }
+    }
+
+    function updateModeBadgeUI() {
+      const badge = document.getElementById('btnModeBadge');
+      const text = document.getElementById('modeBadgeText');
+      if (!badge || !text) return;
+
+      if (currentSettings.dryRun) {
+        badge.className = 'text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/30 hover:bg-amber-500/25 flex items-center gap-1 active:scale-95 transition cursor-pointer';
+        badge.innerHTML = `<i data-lucide="shield-check" class="w-3.5 h-3.5"></i><span id="modeBadgeText">Dry Run</span>`;
+      } else {
+        badge.className = 'text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 flex items-center gap-1 active:scale-95 transition cursor-pointer';
+        badge.innerHTML = `<i data-lucide="zap" class="w-3.5 h-3.5"></i><span id="modeBadgeText">Live Mode</span>`;
+      }
+      lucide.createIcons();
+    }
+
+    async function toggleModeQuick() {
+      const newMode = !currentSettings.dryRun;
+      try {
+        const res = await fetch('/api/settings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ dryRun: newMode })
+        });
+        const data = await res.json();
+        if (data.success) {
+          currentSettings.dryRun = newMode;
+          updateModeBadgeUI();
+          showToast(newMode ? '🛡️ Switched to Safe Dry-Run Mode' : '🚀 Switched to Live Auto-Apply Mode!');
+        }
+      } catch (err) {
+        showToast('Error toggling mode: ' + err.message);
+      }
+    }
+
+    function openAutoApplyModal() {
+      const modal = document.getElementById('modalAutoApply');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+
+      if (currentSettings.dryRun) {
+        const dryRadio = document.getElementById('modeRadioDryRun');
+        if (dryRadio) dryRadio.checked = true;
+      } else {
+        const liveRadio = document.getElementById('modeRadioLive');
+        if (liveRadio) liveRadio.checked = true;
+      }
+      lucide.createIcons();
+    }
+
+    function closeAutoApplyModal() {
+      const modal = document.getElementById('modalAutoApply');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function selectApplyLimit(num) {
+      document.getElementById('autoApplyLimit').value = num;
+      [1, 3, 5, 10].forEach(n => {
+        const btn = document.getElementById(`btnLimit-${n}`);
+        if (btn) {
+          if (n === num) {
+            btn.className = 'limit-btn py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white border border-emerald-500 shadow-sm transition';
+          } else {
+            btn.className = 'limit-btn py-2 rounded-xl text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-300 hover:border-emerald-500 transition';
+          }
+        }
+      });
+    }
+
+    async function submitAutoApply(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSubmitAutoApply');
+      const btnText = document.getElementById('btnSubmitAutoApplyText');
+      const platform = document.getElementById('autoApplyPlatform').value;
+      const limit = parseInt(document.getElementById('autoApplyLimit').value, 10) || 3;
+      const isDryRun = document.getElementById('modeRadioDryRun').checked;
+
+      btn.disabled = true;
+      btnText.innerText = 'Launching Bot...';
+
+      try {
+        const res = await fetch('/api/auto-apply', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ platform, limit, dryRun: isDryRun })
+        });
+        const data = await res.json();
+        if (data.success) {
+          currentSettings.dryRun = isDryRun;
+          updateModeBadgeUI();
+          closeAutoApplyModal();
+          showToast(`⚡ Bot started for ${platform.toUpperCase()} (${data.mode})!`);
+          setTimeout(() => { loadCuratedFeed(); loadTracker(); }, 6000);
+          setTimeout(() => { loadCuratedFeed(); loadTracker(); }, 18000);
+        } else {
+          alert('Error: ' + data.error);
+        }
+      } catch (err) {
+        alert('Network error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btnText.innerText = 'Launch Auto-Apply';
+      }
+    }
+
+    async function autoApplySingleJob(jobId, platform, btnEl) {
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i><span>Applying...</span>`;
+        lucide.createIcons();
+      }
+
+      try {
+        const res = await fetch('/api/auto-apply', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ jobId, platform, dryRun: currentSettings.dryRun })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(`✔ Applied to job on ${platform.toUpperCase()} (${data.mode})!`);
+          await loadCuratedFeed();
+          await loadTracker();
+        } else {
+          showToast('Error applying: ' + (data.error || 'Failed'));
+          if (btnEl) {
+            btnEl.disabled = false;
+            btnEl.innerHTML = `<i data-lucide="zap" class="w-3.5 h-3.5 stroke-[2.5]"></i><span>Auto-Apply</span>`;
+            lucide.createIcons();
+          }
+        }
+      } catch (err) {
+        showToast('Network error: ' + err.message);
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.innerHTML = `<i data-lucide="zap" class="w-3.5 h-3.5 stroke-[2.5]"></i><span>Auto-Apply</span>`;
+          lucide.createIcons();
+        }
+      }
+    }
 
     function switchTab(tabId) {
       ['feed', 'analyzer', 'tracker', 'profile'].forEach(id => {
@@ -1110,16 +1367,26 @@
             </div>
           ` : ''}
 
-          <!-- Action Buttons: Large, Friendly, Touch-Ready -->
-          <div class="flex items-center gap-2 pt-1 border-t border-slate-800/80">
-            <a href="${job.jobUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 py-2.5 px-4 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 shadow-md shadow-indigo-600/25 active:scale-95 transition">
-              <i data-lucide="external-link" class="w-4 h-4"></i>
-              <span>Open & Apply on ${job.platform}</span>
+          <!-- Action Buttons: Touch-Ready with Direct Link + Instant AI Auto-Apply -->
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-1 border-t border-slate-800/80">
+            ${!isApplied ? `
+              <!-- AI Auto-Apply Bot Button -->
+              <button onclick="autoApplySingleJob('${job.jobId}', '${job.platform}', this)" class="py-2.5 px-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/25 active:scale-95 transition flex-shrink-0 cursor-pointer" title="Auto-fill and apply with Gemini AI Bot">
+                <i data-lucide="zap" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+                <span>Auto-Apply</span>
+              </button>
+            ` : ''}
+
+            <!-- Direct Job Page Redirect -->
+            <a href="${job.jobUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 py-2.5 px-3.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-md shadow-indigo-600/20 active:scale-95 transition text-center truncate cursor-pointer">
+              <i data-lucide="external-link" class="w-3.5 h-3.5 flex-shrink-0"></i>
+              <span class="truncate">${isApplied ? 'View Job Page' : `Open & Apply on ${job.platform}`}</span>
             </a>
             
-            <button onclick="markJobStatus('${job.jobId}', '${job.platform}', '${isApplied ? 'new' : 'applied'}')" class="py-2.5 px-3.5 rounded-xl border ${isApplied ? 'bg-emerald-600/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-600/30' : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'} text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition">
+            <!-- Manual Checkbox / Status Toggle -->
+            <button onclick="markJobStatus('${job.jobId}', '${job.platform}', '${isApplied ? 'new' : 'applied'}')" class="py-2.5 px-3 rounded-xl border ${isApplied ? 'bg-emerald-600/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-600/30' : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'} text-xs font-semibold flex items-center justify-center gap-1 active:scale-95 transition flex-shrink-0 cursor-pointer">
               <i data-lucide="${isApplied ? 'check-check' : 'check'}" class="w-3.5 h-3.5"></i>
-              <span>${isApplied ? 'Applied' : 'Mark Applied'}</span>
+              <span>${isApplied ? 'Applied' : 'Mark'}</span>
             </button>
           </div>
         `;

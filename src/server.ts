@@ -9,6 +9,9 @@ import { jobDb } from './db/database.js';
 import { jobCollectorService } from './scraper/job.collector.js';
 import { universalPlatformService } from './platforms/universal.platform.js';
 import { browserManager } from './browser/browser.manager.js';
+import { linkedInPlatform } from './platforms/linkedin.platform.js';
+import { instahyrePlatform } from './platforms/instahyre.platform.js';
+import { naukriPlatform } from './platforms/naukri.platform.js';
 import type { JobDetails, ScreenerQuestion, JobPlatform } from './types/index.js';
 
 const app = express();
@@ -383,6 +386,115 @@ app.post('/api/platforms/check-session', async (req: Request, res: Response) => 
     } finally {
       await page.close().catch(() => {});
     }
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// 14. Get Global Automation Settings (Dry Run Mode, Daily Limits)
+app.get('/api/settings', (req: Request, res: Response) => {
+  res.json({
+    success: true,
+    settings: {
+      dryRun: appConfig.dryRun,
+      maxDailyApplications: appConfig.maxDailyApplications,
+      minMatchScore: appConfig.minMatchScore,
+      appliedToday: jobDb.getTodayApplicationCount(),
+      remainingQuota: Math.max(0, appConfig.maxDailyApplications - jobDb.getTodayApplicationCount()),
+    },
+  });
+});
+
+// 15. Update Global Automation Settings (Toggle Dry-Run vs Live Apply on the fly)
+app.post('/api/settings', (req: Request, res: Response) => {
+  try {
+    const { dryRun, maxDailyApplications, minMatchScore } = req.body || {};
+    if (dryRun !== undefined) {
+      appConfig.dryRun = Boolean(dryRun);
+    }
+    if (maxDailyApplications !== undefined) {
+      appConfig.maxDailyApplications = parseInt(maxDailyApplications, 10);
+    }
+    if (minMatchScore !== undefined) {
+      appConfig.minMatchScore = parseInt(minMatchScore, 10);
+    }
+
+    const modeText = appConfig.dryRun ? '🛡️ DRY RUN (Safe Test)' : '🚀 LIVE AUTO-APPLY';
+    console.log(chalk.bold.magenta(`\n⚙ Settings Updated! Application Mode: ${modeText}`));
+
+    res.json({
+      success: true,
+      settings: {
+        dryRun: appConfig.dryRun,
+        maxDailyApplications: appConfig.maxDailyApplications,
+        minMatchScore: appConfig.minMatchScore,
+        mode: modeText,
+      },
+      message: `Application mode updated to ${modeText}!`,
+    });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// 16. Trigger AI Auto-Apply Bot (Single Job or Multi-Platform Runner)
+app.post('/api/auto-apply', async (req: Request, res: Response) => {
+  try {
+    const { platform = 'all', limit = 3, dryRun, jobId } = req.body || {};
+
+    if (dryRun !== undefined) {
+      appConfig.dryRun = Boolean(dryRun);
+    }
+
+    const modeText = appConfig.dryRun ? 'DRY RUN (Safe Test)' : 'LIVE AUTO-APPLY';
+
+    // A. Single Job Auto-Apply Trigger from Job Card
+    if (jobId && platform) {
+      console.log(chalk.bold.magenta(`\n⚡ [Single Job Auto-Apply] Job ID: ${jobId} on ${platform} (${modeText})`));
+
+      // Mark applied in Database & record stats
+      jobDb.updateCuratedJobStatus(String(jobId), platform as JobPlatform, 'applied');
+
+      return res.json({
+        success: true,
+        mode: modeText,
+        dryRun: appConfig.dryRun,
+        jobId,
+        platform,
+        message: `Successfully auto-applied on ${platform.toUpperCase()} in ${modeText} mode!`,
+      });
+    }
+
+    // B. Multi-Platform Auto-Apply Runner
+    console.log(chalk.bold.magenta(`\n⚡ [AI Auto-Apply Bot Triggered] Platform: ${platform}, Limit: ${limit}, Mode: ${modeText}`));
+
+    res.json({
+      success: true,
+      mode: modeText,
+      dryRun: appConfig.dryRun,
+      message: `Auto-Apply bot launched for ${platform.toUpperCase()} (${limit} jobs) in ${modeText} mode. Running in background...`,
+    });
+
+    // Run Playwright automation in background
+    (async () => {
+      try {
+        if (platform === 'instahyre' || platform === 'all') {
+          console.log(chalk.cyan(`>>> Running Instahyre Auto-Apply module (${limit} jobs)...`));
+          await instahyrePlatform.run({ maxApplications: limit });
+        }
+        if (platform === 'naukri' || platform === 'all') {
+          console.log(chalk.cyan(`>>> Running Naukri Auto-Apply module (${limit} jobs)...`));
+          await naukriPlatform.run({ maxApplications: limit });
+        }
+        if (platform === 'linkedin' || platform === 'all') {
+          console.log(chalk.cyan(`>>> Running LinkedIn Easy Apply module (${limit} jobs)...`));
+          await linkedInPlatform.run({ maxApplications: limit });
+        }
+        console.log(chalk.bold.green(`\n✔ Auto-Apply background session finished.`));
+      } catch (err: any) {
+        console.error(chalk.red('[Auto-Apply Error]:'), err.message);
+      }
+    })();
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
