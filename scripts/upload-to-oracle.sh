@@ -72,3 +72,4 @@ echo "  ssh -i $KEY_PATH $REMOTE_USER@$SERVER_IP"
 echo "  cd job-copilot"
 echo "  ./scripts/deploy-oracle.sh"
 echo "=============================================================================="
+

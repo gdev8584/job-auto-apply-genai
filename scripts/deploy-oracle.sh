@@ -66,3 +66,4 @@ echo "1. Configure your GoDaddy DNS 'A' record pointing to this server's Public 
 echo "2. Edit /etc/nginx/sites-available/job-copilot with your domain name."
 echo "3. Run 'sudo certbot --nginx -d yourdomain.com' for free HTTPS!"
 echo "=============================================================================="
+
