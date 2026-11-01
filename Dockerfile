@@ -30,3 +30,4 @@ EXPOSE 3000
 
 # Run the compiled production server
 CMD ["node", "dist/server.js"]
+

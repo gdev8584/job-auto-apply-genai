@@ -18,3 +18,4 @@ services:
       - ./config:/app/config
       - ./browser-profile:/app/browser-profile
     shm_size: '2gb'
+
