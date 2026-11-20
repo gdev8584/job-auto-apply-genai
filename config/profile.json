@@ -1,23 +1,23 @@
 {
   "personal": {
-    "fullName": "Devanand Giri",
-    "email": "devanand.giri@example.com",
-    "phone": "+919620688986",
-    "city": "Bengaluru",
-    "country": "India",
-    "linkedinUrl": "https://www.linkedin.com/in/devanand-giri-90110b56/",
-    "githubUrl": "https://github.com/gdev8584",
-    "portfolioUrl": "https://resume.thecoderdev.online/",
+    "fullName": "Alex Morgan",
+    "email": "alex.morgan@example.com",
+    "phone": "+1-202-555-0147",
+    "city": "Austin",
+    "country": "United States",
+    "linkedinUrl": "https://www.linkedin.com/in/alex-morgan-example/",
+    "githubUrl": "https://github.com/alex-morgan-example",
+    "portfolioUrl": "https://example.com/alex-morgan",
     "resumePath": "./resume.pdf"
   },
   "professional": {
-    "currentJobTitle": "Senior Full Stack / Backend Engineer",
+    "currentJobTitle": "Backend Engineer",
     "totalYearsExperience": 4,
-    "currentCompany": "ZYPE",
-    "currentCTC": "16 LPA",
-    "expectedCTC": "20 LPA",
+    "currentCompany": "Example Software Company",
+    "currentCTC": "$120,000",
+    "expectedCTC": "$140,000",
     "noticePeriodDays": 45,
-    "summary": "Experienced Backend Engineer with 4+ years building scalable distributed microservices, REST & GraphQL APIs, Generative AI integrations, and high-performance Node.js/Python architectures.",
+    "summary": "Backend Engineer with 4+ years building scalable distributed microservices, REST APIs, database integrations, and high-performance Node.js architectures.",
     "primarySkills": [
       "Node.js",
       "TypeScript",
@@ -56,11 +56,10 @@
       "Full Stack Engineer"
     ],
     "locations": [
-      "Bengaluru",
-      "Bangalore",
+      "Austin",
       "Remote",
-      "Hyderabad",
-      "Pune"
+      "Dallas",
+      "Houston"
     ],
     "workModes": [
       "remote",
